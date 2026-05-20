@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ru" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TajExplore — Открой Таджикистан</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Exo+2:ital,wght@0,300;0,400;0,600;0,800;1,300&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <!-- Google Maps -->
+  <script>
+    window.GOOGLE_MAPS_API_KEY = 'AIzaSyCMUC3-x-PP9bC0_hh71DAPD0DJudcMRRE';
+    window.OPENROUTER_API_KEY = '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';
+  </script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════ SPLASH SCREEN ══════════════════ -->
+<div id="splash">
+  <div class="splash-bg"></div>
+  <div class="splash-content">
+    <div class="splash-logo">
+      <div class="logo-ring"></div>
+      <div class="logo-ring ring2"></div>
+      <div class="logo-ring ring3"></div>
+      <span class="logo-icon">🏔️</span>
+    </div>
+    <h1 class="splash-title">TajExplore</h1>
+    <p class="splash-sub">Таджикистан — Жемчужина Центральной Азии</p>
+    <div class="splash-loader"><div class="loader-fill"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════ NAVBAR ══════════════════ -->
+<nav id="navbar">
+  <div class="nav-brand">
+    <span class="nav-icon">🏔️</span>
+    <span class="nav-title">TajExplore</span>
+  </div>
+  <div class="nav-links">
+    <a class="nav-link active" data-section="map" onclick="showSection('map')">
+      <i class="fas fa-map"></i> <span data-i18n="nav_map">Карта</span>
+    </a>
+    <a class="nav-link" data-section="places" onclick="showSection('places')">
+      <i class="fas fa-compass"></i> <span data-i18n="nav_places">Места</span>
+    </a>
+    <a class="nav-link" data-section="route" onclick="showSection('route')">
+      <i class="fas fa-route"></i> <span data-i18n="nav_route">Маршрут</span>
+    </a>
+    <a class="nav-link" data-section="chat" onclick="showSection('chat')">
+      <i class="fas fa-robot"></i> <span data-i18n="nav_ai">AI Советник</span>
+    </a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-icon" onclick="toggleSettings()" title="Настройки">
+      <i class="fas fa-sliders"></i>
+    </button>
+    <button class="btn-icon" onclick="getUserLocation()" title="Моя геолокация">
+      <i class="fas fa-location-crosshairs"></i>
+    </button>
+  </div>
+</nav>
+
+<!-- ══════════════════ SETTINGS PANEL ══════════════════ -->
+<div id="settings-panel" class="panel hidden">
+  <div class="panel-header">
+    <h3><i class="fas fa-sliders"></i> <span data-i18n="settings">Настройки</span></h3>
+    <button onclick="toggleSettings()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div class="panel-body">
+    <label data-i18n="lang_select">Язык / Language</label>
+    <div class="lang-grid">
+      <button class="lang-btn active" onclick="setLanguage('ru')">🇷🇺 Русский</button>
+      <button class="lang-btn" onclick="setLanguage('en')">🇬🇧 English</button>
+      <button class="lang-btn" onclick="setLanguage('tg')">🇹🇯 Тоҷикӣ</button>
+      <button class="lang-btn" onclick="setLanguage('zh')">🇨🇳 中文</button>
+      <button class="lang-btn" onclick="setLanguage('ar')">🇸🇦 العربية</button>
+      <button class="lang-btn" onclick="setLanguage('de')">🇩🇪 Deutsch</button>
+      <button class="lang-btn" onclick="setLanguage('fr')">🇫🇷 Français</button>
+      <button class="lang-btn" onclick="setLanguage('tr')">🇹🇷 Türkçe</button>
+    </div>
+    <div class="divider"></div>
+    <label data-i18n="filter_label">Фильтр мест на карте</label>
+    <div class="filter-grid">
+      <button class="filter-btn active" data-type="all" onclick="filterMap('all')">🗺️ <span data-i18n="f_all">Все</span></button>
+      <button class="filter-btn" data-type="restaurant" onclick="filterMap('restaurant')">🍽️ <span data-i18n="f_rest">Рестораны</span></button>
+      <button class="filter-btn" data-type="hotel" onclick="filterMap('hotel')">🏨 <span data-i18n="f_hotel">Отели</span></button>
+      <button class="filter-btn" data-type="shop" onclick="filterMap('shop')">🛍️ <span data-i18n="f_shop">Магазины</span></button>
+      <button class="filter-btn" data-type="park" onclick="filterMap('park')">🌳 <span data-i18n="f_park">Парки</span></button>
+      <button class="filter-btn" data-type="school" onclick="filterMap('school')">🎓 <span data-i18n="f_school">Школы</span></button>
+      <button class="filter-btn" data-type="supermarket" onclick="filterMap('supermarket')">🏪 <span data-i18n="f_super">Супермаркеты</span></button>
+      <button class="filter-btn" data-type="attraction" onclick="filterMap('attraction')">🏛️ <span data-i18n="f_attr">Достопримечательности</span></button>
+    </div>
+    <div class="divider"></div>
+    <button class="geo-btn" onclick="getUserLocation()">
+      <i class="fas fa-location-crosshairs"></i>
+      <span data-i18n="my_location">Моя геолокация</span>
+    </button>
+    <button class="geo-btn secondary" onclick="showNearby()">
+      <i class="fas fa-map-pin"></i>
+      <span data-i18n="nearby">Ближайшие места</span>
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════ SEARCH BAR ══════════════════ -->
+<div id="search-bar">
+  <div class="search-wrapper">
+    <i class="fas fa-magnifying-glass search-icon"></i>
+    <input type="text" id="search-input" data-i18n-placeholder="search_placeholder" placeholder="Поиск мест в Таджикистане..." oninput="searchPlaces(this.value)" />
+    <button class="search-clear" onclick="clearSearch()"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div id="search-results" class="search-results hidden"></div>
+</div>
+
+<!-- ══════════════════ MAIN SECTIONS ══════════════════ -->
+<main id="main">
+
+  <!-- MAP SECTION -->
+  <section id="section-map" class="section active">
+    <div id="map"></div>
+    <!-- Map Legend -->
+    <div class="map-legend">
+      <div class="legend-item"><span class="legend-dot" style="background:#FF6B6B"></span><span data-i18n="f_rest">Рестораны</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#4ECDC4"></span><span data-i18n="f_hotel">Отели</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#FFE66D"></span><span data-i18n="f_shop">Магазины</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#A8E6CF"></span><span data-i18n="f_park">Парки</span></div>
+      <div class="legend-item"><span class="legend-dot" style="background:#DDA0DD"></span><span data-i18n="f_attr">Достопримечательности</span></div>
+    </div>
+  </section>
+
+  <!-- PLACES SECTION -->
+  <section id="section-places" class="section">
+    <div class="section-header">
+      <h2 data-i18n="places_title">Популярные места</h2>
+      <p data-i18n="places_sub">Откройте лучшее в Таджикистане</p>
+    </div>
+    <div class="places-grid" id="places-grid"></div>
+  </section>
+
+  <!-- ROUTE SECTION -->
+  <section id="section-route" class="section">
+    <div class="route-container">
+      <div class="route-panel">
+        <h2 data-i18n="route_title">Построить маршрут</h2>
+        <div class="route-inputs">
+          <div class="route-input-wrap">
+            <i class="fas fa-circle" style="color:#4CAF50"></i>
+            <input type="text" id="route-from" data-i18n-placeholder="from_placeholder" placeholder="Откуда..." />
+          </div>
+          <div class="route-input-wrap">
+            <i class="fas fa-location-dot" style="color:#F44336"></i>
+            <input type="text" id="route-to" data-i18n-placeholder="to_placeholder" placeholder="Куда..." />
+          </div>
+        </div>
+        <div class="transport-options">
+          <button class="transport-btn active" data-mode="WALKING" onclick="setTransport('WALKING', this)">
+            <i class="fas fa-person-walking"></i>
+            <span data-i18n="walk">Пешком</span>
+          </button>
+          <button class="transport-btn" data-mode="DRIVING" onclick="setTransport('DRIVING', this)">
+            <i class="fas fa-car"></i>
+            <span data-i18n="drive">Машина</span>
+          </button>
+          <button class="transport-btn" data-mode="BICYCLING" onclick="setTransport('BICYCLING', this)">
+            <i class="fas fa-bicycle"></i>
+            <span data-i18n="bike">Велосипед</span>
+          </button>
+          <button class="transport-btn" data-mode="TRANSIT" onclick="setTransport('TRANSIT', this)">
+            <i class="fas fa-bus"></i>
+            <span data-i18n="transit">Транспорт</span>
+          </button>
+        </div>
+        <button class="build-route-btn" onclick="buildRoute()">
+          <i class="fas fa-route"></i>
+          <span data-i18n="build_route">Построить маршрут</span>
+        </button>
+        <div id="route-info" class="route-info hidden"></div>
+      </div>
+      <div id="route-map" class="route-map"></div>
+    </div>
+  </section>
+
+  <!-- AI CHAT SECTION -->
+  <section id="section-chat" class="section">
+    <div class="chat-container">
+      <div class="chat-header">
+        <div class="chat-avatar">
+          <i class="fas fa-robot"></i>
+          <div class="chat-status-dot"></div>
+        </div>
+        <div>
+          <h3 data-i18n="ai_name">TajBot — AI Советник</h3>
+          <span class="online-label" data-i18n="ai_online">Онлайн • Отвечу мгновенно</span>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-msg bot">
+          <div class="msg-avatar"><i class="fas fa-robot"></i></div>
+          <div class="msg-bubble" id="welcome-msg">
+            Привет! 👋 Я TajBot — ваш личный гид по Таджикистану! Спрашивайте о ресторанах, отелях, достопримечательностях, ценах и маршрутах. Я помогу вам открыть красоту этой страны! 🏔️
+          </div>
+        </div>
+      </div>
+      <div class="chat-suggestions" id="chat-suggestions">
+        <button onclick="sendSuggestion(this)" data-i18n="sug1">🍽️ Лучшие рестораны Душанбе</button>
+        <button onclick="sendSuggestion(this)" data-i18n="sug2">🏨 Дешевые отели</button>
+        <button onclick="sendSuggestion(this)" data-i18n="sug3">🏔️ Что посмотреть?</button>
+        <button onclick="sendSuggestion(this)" data-i18n="sug4">💰 Цены в магазинах</button>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" data-i18n-placeholder="chat_placeholder" placeholder="Спросите что-нибудь..." onkeypress="if(event.key==='Enter') sendMessage()" />
+        <button class="send-btn" onclick="sendMessage()">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ══════════════════ PLACE MODAL ══════════════════ -->
+<div id="place-modal" class="modal hidden">
+  <div class="modal-overlay" onclick="closeModal()"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button>
+    <div class="modal-gallery" id="modal-gallery"></div>
+    <div class="modal-content">
+      <div class="modal-header-info">
+        <span class="modal-badge" id="modal-badge"></span>
+        <div class="modal-rating" id="modal-rating"></div>
+      </div>
+      <h2 id="modal-title"></h2>
+      <p class="modal-address" id="modal-address"></p>
+      <div class="modal-tabs">
+        <button class="tab-btn active" onclick="showTab('info')"><span data-i18n="tab_info">Информация</span></button>
+        <button class="tab-btn" onclick="showTab('prices')"><span data-i18n="tab_prices">Цены</span></button>
+        <button class="tab-btn" onclick="showTab('reviews')"><span data-i18n="tab_reviews">Отзывы</span></button>
+      </div>
+      <div id="tab-info" class="tab-content active">
+        <p id="modal-desc"></p>
+        <div class="modal-details" id="modal-details"></div>
+      </div>
+      <div id="tab-prices" class="tab-content">
+        <div class="price-list" id="modal-prices"></div>
+      </div>
+      <div id="tab-reviews" class="tab-content">
+        <div class="reviews-list" id="modal-reviews"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn primary" onclick="routeToPlace()">
+          <i class="fas fa-route"></i> <span data-i18n="go_there">Маршрут</span>
+        </button>
+        <button class="modal-btn secondary" onclick="askAiAboutPlace()">
+          <i class="fas fa-robot"></i> <span data-i18n="ask_ai">Спросить AI</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ NOTIFICATION ══════════════════ -->
+<div id="notification" class="notification hidden"></div>
+
+<!-- Google Maps -->
+<script async defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCMUC3-x-PP9bC0_hh71DAPD0DJudcMRRE&libraries=places,geometry&callback=initMap&language=ru"></script>
+
+<script src="data.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
